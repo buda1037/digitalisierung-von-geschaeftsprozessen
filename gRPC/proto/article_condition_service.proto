@@ -1,0 +1,84 @@
+syntax = "proto3";
+
+// Bewertet den im Warehouse-Management-System erfassten Zustand eines retournierten
+// Artikels und liefert eine automatisierte Annahme-Empfehlung (annehmen / ablehnen /
+// manuell pruefen). Da keine vorgegebene article_condition_service.proto vorlag, wurde
+// dieser Vertrag eigenstaendig anhand der Aufgabenstellung entworfen.
+package article_condition;
+
+// Automatisierte Empfehlung fuer eine retournierte Ware
+enum Empfehlung {
+  EMPFEHLUNG_UNBEKANNT = 0;
+  ANNEHMEN = 1;
+  ABLEHNEN = 2;
+  MANUELL_PRUEFEN = 3; // Grenzfall - wird spaeter im Workflow manuell geprueft
+}
+
+enum VerpackungsZustand {
+  VERPACKUNG_UNBEKANNT = 0;
+  INTAKT = 1;
+  BESCHAEDIGT = 2;
+  FEHLT = 3;
+}
+
+enum Vollstaendigkeit {
+  VOLLSTAENDIGKEIT_UNBEKANNT = 0;
+  VOLLSTAENDIG = 1;
+  TEILWEISE = 2;
+  UNVOLLSTAENDIG = 3;
+}
+
+enum Nutzungsgrad {
+  NUTZUNGSGRAD_UNBEKANNT = 0;
+  KEINE_SPUREN = 1;
+  LEICHTE_SPUREN = 2;
+  STARKE_SPUREN = 3;
+}
+
+enum Funktionsstatus {
+  FUNKTIONSSTATUS_UNBEKANNT = 0;
+  FUNKTIONSFAEHIG = 1;
+  DEFEKT = 2;
+  NICHT_GETESTET = 3;
+}
+
+// Vom Warehouse-Management-System erfasste Zustandskriterien eines retournierten Artikels
+message ArtikelZustand {
+  VerpackungsZustand verpackung = 1;
+  Vollstaendigkeit vollstaendigkeit = 2;
+  Nutzungsgrad nutzungsgrad = 3;
+  Funktionsstatus funktionsstatus = 4;
+  bool sichtbare_maengel = 5;
+  bool hygieneartikel_geoeffnet = 6;
+}
+
+message BewerteZustandRequest {
+  string retouren_id = 1;
+  string artikel_id = 2;
+  ArtikelZustand zustand = 3;
+}
+
+message BewertungsErgebnis {
+  string bewertungs_id = 1;
+  string retouren_id = 2;
+  string artikel_id = 3;
+  Empfehlung empfehlung = 4;
+  int32 score = 5; // 0-100, hoeher = besserer Zustand
+  string begruendung = 6;
+  string bewertet_am = 7; // ISO-8601 Zeitstempel (UTC)
+}
+
+message GetBewertungRequest {
+  string retouren_id = 1;
+}
+
+service ArticleConditionService {
+  // Bewertet den Zustand einer einzelnen Retoure und liefert eine Annahme-Empfehlung
+  rpc BewerteZustand(BewerteZustandRequest) returns (BewertungsErgebnis);
+
+  // Liefert eine zuvor erstellte Bewertung zu einer Retoure
+  rpc GetBewertung(GetBewertungRequest) returns (BewertungsErgebnis);
+
+  // Bewertet mehrere Retouren im Batch (z.B. taeglicher Sammellauf)
+  rpc BewerteZustandStapel(stream BewerteZustandRequest) returns (stream BewertungsErgebnis);
+}
