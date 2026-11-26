@@ -6,14 +6,5 @@
     "python.analysis.ignore": ["**/generated/**"],
     "python.testing.unittestEnabled": true,
     "python.testing.cwd": "${workspaceFolder}/rest-api",
-    "python.testing.unittestArgs": ["-v", "-s", "tests", "-p", "test_*.py"],
-    "ty.interpreter": "${workspaceFolder}/gRPC/.venv",
-    "ty.configuration": {
-        "environment": {
-            "extra-paths": ["gRPC/generated"]
-        },
-        "src": {
-            "exclude": ["gRPC/generated"]
-        }
-    }
+    "python.testing.unittestArgs": ["-v", "-s", "tests", "-p", "test_*.py"]
 }

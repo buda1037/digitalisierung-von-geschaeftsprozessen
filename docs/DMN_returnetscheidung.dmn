@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:biodi="http://bpmn.io/schema/dmn/biodi/2.0" id="Definitions_07sg1xm" name="DRD" namespace="http://camunda.org/schema/1.0/dmn" exporter="Camunda Modeler" exporterVersion="5.52.0" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
+  <decision id="retourenentscheidung" name="retourenentscheidung">
+    <variable id="Variable_1" name="retourenentscheidung" typeRef="Any" />
+    <decisionTable id="DecisionTable_0joqrpl" hitPolicy="FIRST">
+      <input id="Input_1" biodi:width="192">
+        <inputExpression id="InputExpression_1" typeRef="string">
+          <text>warenzustand</text>
+        </inputExpression>
+        <inputValues id="UnaryTests_0yf32z7">
+          <text>"neuwertig","beschaedigt","stark gebraucht","leicht gebraucht"</text>
+        </inputValues>
+      </input>
+      <output id="Output_1" label="entscheidung" name="entscheidung" typeRef="string">
+        <outputValues id="UnaryTests_0l8hnpe">
+          <text>"annehmen","ablehnen","manuell"</text>
+        </outputValues>
+      </output>
+      <rule id="DecisionRule_1kkdxvo">
+        <inputEntry id="UnaryTests_0qo7pm4">
+          <text>"neuwertig"</text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_1fq8qsx">
+          <text>"annehmen"</text>
+        </outputEntry>
+      </rule>
+      <rule id="DecisionRule_0g7596o">
+        <description>"entsorgen"</description>
+        <inputEntry id="UnaryTests_0cnk15f">
+          <text>"beschaedigt"</text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_04mqql9">
+          <text>"ablehnen"</text>
+        </outputEntry>
+      </rule>
+      <rule id="DecisionRule_11je9yq">
+        <description>"spenden"</description>
+        <inputEntry id="UnaryTests_0pa7cgn">
+          <text>"stark gebraucht"</text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_0s9ftdo">
+          <text>"ablehnen"</text>
+        </outputEntry>
+      </rule>
+      <rule id="DecisionRule_1nndeaw">
+        <description>"rücksenden"</description>
+        <inputEntry id="UnaryTests_1b88lcv">
+          <text>"leicht gebraucht"</text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_16ttq1u">
+          <text>"ablehnen"</text>
+        </outputEntry>
+      </rule>
+      <rule id="DecisionRule_0kj8ig3">
+        <inputEntry id="UnaryTests_0zkpcp6">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_0xxwe3t">
+          <text>"manuell"</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram>
+      <dmndi:DMNShape id="Decision_13haj4z_di" dmnElementRef="retourenentscheidung">
+        <dc:Bounds height="80" width="180" x="160" y="100" />
+      </dmndi:DMNShape>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>
