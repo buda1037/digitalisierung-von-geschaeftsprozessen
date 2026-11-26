@@ -11,10 +11,14 @@ class Zustand(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     NEUWERTIG: _ClassVar[Zustand]
     BESCHAEDIGT: _ClassVar[Zustand]
     GETRAGEN: _ClassVar[Zustand]
+    LEICHT_GEBRAUCHT: _ClassVar[Zustand]
+    STARK_GEBRAUCHT: _ClassVar[Zustand]
 ZUSTAND_UNBEKANNT: Zustand
 NEUWERTIG: Zustand
 BESCHAEDIGT: Zustand
 GETRAGEN: Zustand
+LEICHT_GEBRAUCHT: Zustand
+STARK_GEBRAUCHT: Zustand
 
 class Wareneingang(_message.Message):
     __slots__ = ("wareneingang_id", "retouren_id", "zustand", "notiz", "erfasst_am")

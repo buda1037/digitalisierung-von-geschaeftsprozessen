@@ -131,6 +131,49 @@ def test_korrigiere_zustand_aktualisiert_eintrag(stub):
     assert nachgefragt.zustand == wareneingang_pb2.BESCHAEDIGT
 
 
+def test_erfasse_wareneingang_mit_leicht_gebraucht(stub):
+    antwort = stub.ErfasseWareneingang(
+        wareneingang_pb2.ErfasseWareneingangRequest(
+            retouren_id="RET-1", zustand=wareneingang_pb2.LEICHT_GEBRAUCHT
+        )
+    )
+
+    assert antwort.zustand == wareneingang_pb2.LEICHT_GEBRAUCHT
+
+
+def test_erfasse_wareneingang_mit_stark_gebraucht(stub):
+    antwort = stub.ErfasseWareneingang(
+        wareneingang_pb2.ErfasseWareneingangRequest(
+            retouren_id="RET-1", zustand=wareneingang_pb2.STARK_GEBRAUCHT
+        )
+    )
+
+    assert antwort.zustand == wareneingang_pb2.STARK_GEBRAUCHT
+
+
+def test_liste_wareneingaenge_filtert_nach_stark_gebraucht(stub):
+    stub.ErfasseWareneingang(
+        wareneingang_pb2.ErfasseWareneingangRequest(
+            retouren_id="RET-1", zustand=wareneingang_pb2.NEUWERTIG
+        )
+    )
+    stub.ErfasseWareneingang(
+        wareneingang_pb2.ErfasseWareneingangRequest(
+            retouren_id="RET-2", zustand=wareneingang_pb2.STARK_GEBRAUCHT
+        )
+    )
+
+    nur_stark_gebraucht = list(
+        stub.ListeWareneingaenge(
+            wareneingang_pb2.ListeWareneingaengeRequest(
+                zustand_filter=wareneingang_pb2.STARK_GEBRAUCHT
+            )
+        )
+    )
+    assert len(nur_stark_gebraucht) == 1
+    assert nur_stark_gebraucht[0].retouren_id == "RET-2"
+
+
 def test_korrigiere_zustand_unbekannte_id_not_found(stub):
     with pytest.raises(grpc.RpcError) as exc_info:
         stub.KorrigiereZustand(

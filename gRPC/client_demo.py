@@ -32,6 +32,15 @@ def main():
         )
         print(w2)
 
+        w3 = stub.ErfasseWareneingang(
+            wareneingang_pb2.ErfasseWareneingangRequest(
+                retouren_id="RET-1003",
+                zustand=wareneingang_pb2.LEICHT_GEBRAUCHT,
+                notiz="Leichte Tragespuren, Funktion einwandfrei",
+            )
+        )
+        print(w3)
+
         print("-- GetWareneingang --")
         print(stub.GetWareneingang(wareneingang_pb2.GetWareneingangRequest(retouren_id="RET-1001")))
 

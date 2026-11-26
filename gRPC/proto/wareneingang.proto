@@ -7,7 +7,9 @@ enum Zustand {
   ZUSTAND_UNBEKANNT = 0; // nicht gesetzt / "kein Filter" bei Listen-Anfragen
   NEUWERTIG = 1;
   BESCHAEDIGT = 2;
-  GETRAGEN = 3;
+  GETRAGEN = 3; // fachlich nicht mehr verwendet, bleibt aus Kompatibilitaetsgruenden stehen
+  LEICHT_GEBRAUCHT = 4;
+  STARK_GEBRAUCHT = 5;
 }
 
 message Wareneingang {

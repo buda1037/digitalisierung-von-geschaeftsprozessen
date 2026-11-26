@@ -1,7 +1,19 @@
 {
-  "python.defaultInterpreterPath": "${workspaceFolder}/rest-api/.venv",
-  "python.analysis.extraPaths": ["${workspaceFolder}/rest-api"],
-  "python.testing.unittestEnabled": true,
-  "python.testing.cwd": "${workspaceFolder}/rest-api",
-  "python.testing.unittestArgs": ["-v", "-s", "tests", "-p", "test_*.py"]
+    "python-envs.defaultEnvManager": "ms-python.python:system",
+    "python.defaultInterpreterPath": "${workspaceFolder}/gRPC/.venv/Scripts/python.exe",
+    "python.analysis.extraPaths": ["gRPC/generated", "${workspaceFolder}/rest-api"],
+    "python.analysis.exclude": ["**/generated/**"],
+    "python.analysis.ignore": ["**/generated/**"],
+    "python.testing.unittestEnabled": true,
+    "python.testing.cwd": "${workspaceFolder}/rest-api",
+    "python.testing.unittestArgs": ["-v", "-s", "tests", "-p", "test_*.py"],
+    "ty.interpreter": "${workspaceFolder}/gRPC/.venv",
+    "ty.configuration": {
+        "environment": {
+            "extra-paths": ["gRPC/generated"]
+        },
+        "src": {
+            "exclude": ["gRPC/generated"]
+        }
+    }
 }

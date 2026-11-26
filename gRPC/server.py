@@ -25,7 +25,8 @@ class WareneingangsServicer(wareneingang_pb2_grpc.WareneingangsServiceServicer):
         if request.zustand == wareneingang_pb2.ZUSTAND_UNBEKANNT:
             context.abort(
                 grpc.StatusCode.INVALID_ARGUMENT,
-                "zustand muss gesetzt sein (NEUWERTIG, BESCHAEDIGT oder GETRAGEN)",
+                "zustand muss gesetzt sein (NEUWERTIG, BESCHAEDIGT, LEICHT_GEBRAUCHT oder "
+                "STARK_GEBRAUCHT)",
             )
 
         with self._lock:

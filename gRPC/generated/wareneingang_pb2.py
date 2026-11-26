@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x12wareneingang.proto\x12\x0cwareneingang\"\x87\x01\n\x0cWareneingang\x12\x17\n\x0fwareneingang_id\x18\x01 \x01(\t\x12\x13\n\x0bretouren_id\x18\x02 \x01(\t\x12&\n\x07zustand\x18\x03 \x01(\x0e\x32\x15.wareneingang.Zustand\x12\r\n\x05notiz\x18\x04 \x01(\t\x12\x12\n\nerfasst_am\x18\x05 \x01(\t\"h\n\x1a\x45rfasseWareneingangRequest\x12\x13\n\x0bretouren_id\x18\x01 \x01(\t\x12&\n\x07zustand\x18\x02 \x01(\x0e\x32\x15.wareneingang.Zustand\x12\r\n\x05notiz\x18\x03 \x01(\t\"-\n\x16GetWareneingangRequest\x12\x13\n\x0bretouren_id\x18\x01 \x01(\t\"K\n\x1aListeWareneingaengeRequest\x12-\n\x0ezustand_filter\x18\x01 \x01(\x0e\x32\x15.wareneingang.Zustand\"a\n\x18KorrigiereZustandRequest\x12\x17\n\x0fwareneingang_id\x18\x01 \x01(\t\x12,\n\rneuer_zustand\x18\x02 \x01(\x0e\x32\x15.wareneingang.Zustand*N\n\x07Zustand\x12\x15\n\x11ZUSTAND_UNBEKANNT\x10\x00\x12\r\n\tNEUWERTIG\x10\x01\x12\x0f\n\x0b\x42\x45SCHAEDIGT\x10\x02\x12\x0c\n\x08GETRAGEN\x10\x03\x32\x80\x03\n\x14WareneingangsService\x12[\n\x13\x45rfasseWareneingang\x12(.wareneingang.ErfasseWareneingangRequest\x1a\x1a.wareneingang.Wareneingang\x12S\n\x0fGetWareneingang\x12$.wareneingang.GetWareneingangRequest\x1a\x1a.wareneingang.Wareneingang\x12]\n\x13ListeWareneingaenge\x12(.wareneingang.ListeWareneingaengeRequest\x1a\x1a.wareneingang.Wareneingang0\x01\x12W\n\x11KorrigiereZustand\x12&.wareneingang.KorrigiereZustandRequest\x1a\x1a.wareneingang.Wareneingangb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x12wareneingang.proto\x12\x0cwareneingang\"\x87\x01\n\x0cWareneingang\x12\x17\n\x0fwareneingang_id\x18\x01 \x01(\t\x12\x13\n\x0bretouren_id\x18\x02 \x01(\t\x12&\n\x07zustand\x18\x03 \x01(\x0e\x32\x15.wareneingang.Zustand\x12\r\n\x05notiz\x18\x04 \x01(\t\x12\x12\n\nerfasst_am\x18\x05 \x01(\t\"h\n\x1a\x45rfasseWareneingangRequest\x12\x13\n\x0bretouren_id\x18\x01 \x01(\t\x12&\n\x07zustand\x18\x02 \x01(\x0e\x32\x15.wareneingang.Zustand\x12\r\n\x05notiz\x18\x03 \x01(\t\"-\n\x16GetWareneingangRequest\x12\x13\n\x0bretouren_id\x18\x01 \x01(\t\"K\n\x1aListeWareneingaengeRequest\x12-\n\x0ezustand_filter\x18\x01 \x01(\x0e\x32\x15.wareneingang.Zustand\"a\n\x18KorrigiereZustandRequest\x12\x17\n\x0fwareneingang_id\x18\x01 \x01(\t\x12,\n\rneuer_zustand\x18\x02 \x01(\x0e\x32\x15.wareneingang.Zustand*y\n\x07Zustand\x12\x15\n\x11ZUSTAND_UNBEKANNT\x10\x00\x12\r\n\tNEUWERTIG\x10\x01\x12\x0f\n\x0b\x42\x45SCHAEDIGT\x10\x02\x12\x0c\n\x08GETRAGEN\x10\x03\x12\x14\n\x10LEICHT_GEBRAUCHT\x10\x04\x12\x13\n\x0fSTARK_GEBRAUCHT\x10\x05\x32\x80\x03\n\x14WareneingangsService\x12[\n\x13\x45rfasseWareneingang\x12(.wareneingang.ErfasseWareneingangRequest\x1a\x1a.wareneingang.Wareneingang\x12S\n\x0fGetWareneingang\x12$.wareneingang.GetWareneingangRequest\x1a\x1a.wareneingang.Wareneingang\x12]\n\x13ListeWareneingaenge\x12(.wareneingang.ListeWareneingaengeRequest\x1a\x1a.wareneingang.Wareneingang0\x01\x12W\n\x11KorrigiereZustand\x12&.wareneingang.KorrigiereZustandRequest\x1a\x1a.wareneingang.Wareneingangb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -32,7 +32,7 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'wareneingang_pb2', _globals
 if not _descriptor._USE_C_DESCRIPTORS:
   DESCRIPTOR._loaded_options = None
   _globals['_ZUSTAND']._serialized_start=503
-  _globals['_ZUSTAND']._serialized_end=581
+  _globals['_ZUSTAND']._serialized_end=624
   _globals['_WARENEINGANG']._serialized_start=37
   _globals['_WARENEINGANG']._serialized_end=172
   _globals['_ERFASSEWARENEINGANGREQUEST']._serialized_start=174
@@ -43,6 +43,6 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_LISTEWARENEINGAENGEREQUEST']._serialized_end=402
   _globals['_KORRIGIEREZUSTANDREQUEST']._serialized_start=404
   _globals['_KORRIGIEREZUSTANDREQUEST']._serialized_end=501
-  _globals['_WARENEINGANGSSERVICE']._serialized_start=584
-  _globals['_WARENEINGANGSSERVICE']._serialized_end=968
+  _globals['_WARENEINGANGSSERVICE']._serialized_start=627
+  _globals['_WARENEINGANGSSERVICE']._serialized_end=1011
 # @@protoc_insertion_point(module_scope)
