@@ -125,6 +125,69 @@ def demo_mail(betreff: str, text: str) -> dict[str, str]:
     return {"betreff": betreff, "text": text}
 
 
+async def retoure_im_erp_simulieren(job: ConnectedJobContext) -> dict[str, object]:
+    variables = job.variables.to_dict()
+    retouren_id = variables["retourenId"]
+    eintrag = {
+        "retourenId": retouren_id,
+        "bestellnummer": variables["bestellnummer"],
+        "status": "simuliert",
+    }
+    print(f"[ERP-Demo] Retoure {retouren_id} zu Bestellung {eintrag['bestellnummer']} erfasst")
+    return {"erpRetourenanlage": eintrag}
+
+
+def demo_retourenlabel(retouren_id: str, bestellnummer: str) -> dict[str, str]:
+    return {
+        "dateiname": f"Retourenlabel-{retouren_id}.txt",
+        "text": (
+            "ShopEasy Demo-Retourenlabel\n"
+            f"Retoure: {retouren_id}\nBestellung: {bestellnummer}\n"
+            "Ziel: ShopEasy Retourenlager"
+        ),
+    }
+
+
+async def retourenlabel_erstellen(job: ConnectedJobContext) -> dict[str, object]:
+    variables = job.variables.to_dict()
+    label = demo_retourenlabel(variables["retourenId"], variables["bestellnummer"])
+    print(f"[Label-Demo] {label['dateiname']} erstellt")
+    return {"retourenLabel": label}
+
+
+async def label_mail_erstellen(job: ConnectedJobContext) -> dict[str, object]:
+    variables = job.variables.to_dict()
+    retouren_id = variables["retourenId"]
+    label = variables.get("retourenLabel")
+    if label is None:
+        # Eine laufende Instanz kann die bisherige Label-Simulation schon abgeschlossen haben.
+        label = demo_retourenlabel(retouren_id, variables["bestellnummer"])
+    mail = demo_mail(
+        f"Retourenlabel zu Ihrer Retoure {retouren_id}",
+        f"Im Anhang finden Sie Ihr Demo-Retourenlabel ({label['dateiname']}).",
+    )
+    return {"retourenLabel": label, "labelMail": {**mail, "anhang": label}}
+
+
+async def erstattung_simulieren(job: ConnectedJobContext) -> dict[str, object]:
+    variables = job.variables.to_dict()
+    art, praefix = {
+        "reinstate-payment-to-customer": ("geld", "DEMO-ZAHLUNG"),
+        "add-voutcher-to-customer": ("gutschein", "DEMO-GUTSCHEIN"),
+    }[job.type_]
+    retouren_id = variables["retourenId"]
+    referenz = f"{praefix}-{variables.get('retourenUuid') or retouren_id}"
+    print(f"[Erstattungs-Demo] Retoure {retouren_id}, {art}: {referenz}")
+    return {
+        "erstattung": {
+            "art": art,
+            "referenz": referenz,
+            "retourenId": retouren_id,
+            "status": "simuliert",
+        }
+    }
+
+
 async def fehlende_daten_anfordern(job: ConnectedJobContext) -> dict[str, object]:
     variables = job.variables.to_dict()
     retouren_id = variables["retourenId"]
@@ -155,21 +218,17 @@ async def ergebnis_mail_erstellen(job: ConnectedJobContext) -> dict[str, object]
         }.get(variables.get("warenzustand"), "")
     if begruendung:
         text += f"\nBegründung: {begruendung}"
+    erstattung = variables.get("erstattung")
+    if ergebnis == "angenommen" and erstattung:
+        text += {
+            "geld": "\nDie Geldrückerstattung wurde zu Testzwecken simuliert.",
+            "gutschein": "\nDer Gutschein wurde zu Testzwecken simuliert.",
+        }[erstattung["art"]]
     return {"ergebnisMail": demo_mail(f"Ergebnis zu Ihrer Retoure {retouren_id}", text)}
 
 
 async def regelergebnis_uebernehmen(_job: ConnectedJobContext) -> dict[str, object]:
     # Ältere Prozessversionen haben noch diesen Job nach der DMN-Entscheidung.
-    return {}
-
-
-# ---------------------------------------------------------------------------
-# Mock-Worker: für Schritte ohne echten Service (Label, Mails, ...)
-# Schreibt nur eine Logzeile und meldet "erledigt".
-# ---------------------------------------------------------------------------
-async def mock(job: ConnectedJobContext) -> dict[str, object]:
-    print(f"[mock] {job.type_} für Retoure {job.variables.to_dict().get('retourenId')}")
-    await asyncio.sleep(3)
     return {}
 
 
@@ -183,15 +242,12 @@ async def main() -> None:
         "fehlendetaten-anfordern": fehlende_daten_anfordern,
         "auto-send-result-mail": ergebnis_mail_erstellen,
         "auto-add-answer-of-rule": regelergebnis_uebernehmen,
+        "retur-add-to-erp-with-id": retoure_im_erp_simulieren,
+        "create-returlable": retourenlabel_erstellen,
+        "send-mail-wiht-returlable": label_mail_erstellen,
+        "reinstate-payment-to-customer": erstattung_simulieren,
+        "add-voutcher-to-customer": erstattung_simulieren,
     }
-    mock_job_types = [
-        "create-returlable",
-        "retur-add-to-erp-with-id",
-        "send-mail-wiht-returlable",
-        "reinstate-payment-to-customer",
-        "add-voutcher-to-customer",
-    ]
-    callbacks.update(dict.fromkeys(mock_job_types, mock))
 
     async with CamundaAsyncClient() as client:  # verbindet sich mit c8run (localhost:8080)
         for job_type, callback in callbacks.items():
