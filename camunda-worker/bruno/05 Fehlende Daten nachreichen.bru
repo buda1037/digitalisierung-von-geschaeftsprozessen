@@ -1,0 +1,26 @@
+meta {
+  name: Fehlende Daten nachreichen
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{camundaUrl}}/v2/messages/publication
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "DatenNachgereicht",
+    "correlationKey": "{{retourenUuid}}",
+    "timeToLive": 60000,
+    "variables": {
+      "bestellnummer": "AMZ-2026-10001"
+    }
+  }
+}
+
+assert {
+  res.status: eq 200
+}

@@ -1,0 +1,44 @@
+meta {
+  name: Retoure anlegen
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{restApiUrl}}/api/v1/returns
+  body: json
+  auth: none
+}
+
+script:pre-request {
+  bru.setVar("angemeldetAm", new Date().toISOString());
+  bru.deleteVar("retourenUuid");
+  bru.deleteVar("retourenId");
+  bru.deleteVar("angemeldeteBestellnummer");
+}
+
+body:json {
+  {
+    "marketplace": "amazon",
+    "order_id": "{{bestellnummer}}",
+    "customer_reference": "AMZ-CUSTOMER-42",
+    "item": { "sku": "SE-TSHIRT-BLUE-M", "name": "T-Shirt Blau, Größe M" },
+    "return_reason": "Bruno-Testretoure",
+    "registered_at": "{{angemeldetAm}}"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) {
+    const { id, order_id } = res.body;
+    const nummer = String(parseInt(id.slice(0, 8), 16) % 100000).padStart(5, "0");
+    bru.setVar("retourenUuid", id);
+    bru.setVar("retourenId", "RET-" + new Date().getFullYear() + "-" + nummer);
+    bru.setVar("angemeldeteBestellnummer", order_id);
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.status: eq NEW
+}

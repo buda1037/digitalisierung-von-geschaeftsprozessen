@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "name": "ShopEasy – Sprint 4",
+  "type": "collection",
+  "ignore": [".git", "node_modules"]
+}

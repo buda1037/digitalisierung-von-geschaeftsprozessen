@@ -1,0 +1,16 @@
+meta {
+  name: Retourenstatus abfragen
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{restApiUrl}}/api/v1/returns/{{retourenUuid}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.id: eq {{retourenUuid}}
+}

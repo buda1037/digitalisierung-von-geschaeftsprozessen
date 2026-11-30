@@ -1,0 +1,36 @@
+meta {
+  name: Workflow starten
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{camundaUrl}}/v2/messages/publication
+  body: json
+  auth: none
+}
+
+script:pre-request {
+  if (!bru.getVar("retourenUuid")) {
+    throw new Error("Zuerst in Bruno eine Retoure anlegen.");
+  }
+}
+
+body:json {
+  {
+    "name": "RetoureMarktplatz",
+    "correlationKey": "{{retourenUuid}}",
+    "messageId": "start-{{retourenUuid}}",
+    "timeToLive": 60000,
+    "variables": {
+      "retourenUuid": "{{retourenUuid}}",
+      "retourenId": "{{retourenId}}",
+      "bestellnummer": "{{angemeldeteBestellnummer}}",
+      "erstattungsart": "{{erstattungsart}}"
+    }
+  }
+}
+
+assert {
+  res.status: eq 200
+}

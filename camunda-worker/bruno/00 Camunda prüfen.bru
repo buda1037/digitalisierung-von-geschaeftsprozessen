@@ -1,0 +1,15 @@
+meta {
+  name: Camunda prüfen
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{camundaUrl}}/v2/topology
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
