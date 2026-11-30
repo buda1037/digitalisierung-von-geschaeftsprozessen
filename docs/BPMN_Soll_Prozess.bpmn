@@ -110,7 +110,6 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
         <bpmn:flowNodeRef>Activity_054xv8z</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_14ensk2</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_0185noj</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Activity_131jyeh</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_04n4a2u</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_06vw9ws</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_10x1dkt</bpmn:flowNodeRef>
@@ -295,28 +294,20 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
       <bpmn:incoming>Flow_WareneingangZurDMN</bpmn:incoming>
       <bpmn:outgoing>Flow_11kf9pi</bpmn:outgoing>
     </bpmn:businessRuleTask>
-    <bpmn:serviceTask id="Activity_131jyeh" name="Automatisch Regelergebnis eintragen">
-      <bpmn:extensionElements>
-        <zeebe:taskDefinition type="auto-add-answer-of-rule" />
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_1srd0ta</bpmn:incoming>
-      <bpmn:outgoing>Flow_1otz4b9</bpmn:outgoing>
-    </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Gateway_04n4a2u" name="Annahme?">
       <bpmn:incoming>Flow_1vex721</bpmn:incoming>
-      <bpmn:incoming>Flow_1otz4b9</bpmn:incoming>
+      <bpmn:incoming>Flow_1srd0ta</bpmn:incoming>
       <bpmn:outgoing>Flow_12wqng9</bpmn:outgoing>
       <bpmn:outgoing>Flow_1uthzi9</bpmn:outgoing>
     </bpmn:exclusiveGateway>
     <bpmn:sequenceFlow id="Flow_11kf9pi" sourceRef="Activity_0185noj" targetRef="Gateway_0ff2nzl" />
-    <bpmn:sequenceFlow id="Flow_1srd0ta" name="Nein" sourceRef="Gateway_0ff2nzl" targetRef="Activity_131jyeh">
+    <bpmn:sequenceFlow id="Flow_1srd0ta" name="Nein" sourceRef="Gateway_0ff2nzl" targetRef="Gateway_04n4a2u">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=entscheidung = "annehmen" or entscheidung = "ablehnen"</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_0rb7c8x" sourceRef="Event_0fjscoi" targetRef="Activity_0lf8il6" />
     <bpmn:sequenceFlow id="Flow_1uxxx5e" sourceRef="Activity_0lf8il6" targetRef="Activity_0syoe3u" />
     <bpmn:sequenceFlow id="Flow_0bapu7r" sourceRef="Activity_054xv8z" targetRef="Activity_14ensk2" />
     <bpmn:sequenceFlow id="Flow_05bsb6v" sourceRef="Activity_14ensk2" targetRef="Activity_ErfasseWareneingang" />
-    <bpmn:sequenceFlow id="Flow_1otz4b9" sourceRef="Activity_131jyeh" targetRef="Gateway_04n4a2u" />
     <bpmn:sequenceFlow id="Flow_12wqng9" name="Ja" sourceRef="Gateway_04n4a2u" targetRef="Activity_1vk4lje">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=entscheidung = "annehmen"</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
@@ -622,10 +613,6 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
       <bpmndi:BPMNShape id="Activity_1ebim8w_di" bpmnElement="Activity_0185noj">
         <dc:Bounds x="1880" y="720" width="100" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0aeumqh_di" bpmnElement="Activity_131jyeh">
-        <dc:Bounds x="2090" y="720" width="100" height="80" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gateway_04n4a2u_di" bpmnElement="Gateway_04n4a2u" isMarkerVisible="true">
         <dc:Bounds x="2215" y="735" width="50" height="50" />
         <bpmndi:BPMNLabel>
@@ -835,7 +822,7 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1srd0ta_di" bpmnElement="Flow_1srd0ta">
         <di:waypoint x="2055" y="760" />
-        <di:waypoint x="2090" y="760" />
+        <di:waypoint x="2215" y="760" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="2061" y="742" width="23" height="14" />
         </bpmndi:BPMNLabel>
@@ -855,10 +842,6 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
       <bpmndi:BPMNEdge id="Flow_05bsb6v_di" bpmnElement="Flow_05bsb6v">
         <di:waypoint x="1740" y="760" />
         <di:waypoint x="1760" y="760" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_1otz4b9_di" bpmnElement="Flow_1otz4b9">
-        <di:waypoint x="2190" y="760" />
-        <di:waypoint x="2215" y="760" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_12wqng9_di" bpmnElement="Flow_12wqng9">
         <di:waypoint x="2240" y="785" />

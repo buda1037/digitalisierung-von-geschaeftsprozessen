@@ -1,4 +1,4 @@
-"""Camunda-Worker für REST-Status, Wareneingang und Statusereignisse."""
+"""Camunda-Worker für REST-Status, Wareneingang und Kundenbenachrichtigungen."""
 
 import asyncio
 import os
@@ -120,6 +120,49 @@ async def erfasse_wareneingang(job: ConnectedJobContext) -> dict[str, object]:
     return {"wareneingangId": eintrag.wareneingang_id}
 
 
+def demo_mail(betreff: str, text: str) -> dict[str, str]:
+    print(f"[Mail-Demo] {betreff}\n{text}")
+    return {"betreff": betreff, "text": text}
+
+
+async def fehlende_daten_anfordern(job: ConnectedJobContext) -> dict[str, object]:
+    variables = job.variables.to_dict()
+    retouren_id = variables["retourenId"]
+    bestellnummer = variables.get("bestellnummer")
+    if bestellnummer:
+        hinweis = f"Wir konnten die Bestellnummer {bestellnummer} nicht zuordnen."
+    else:
+        hinweis = "Uns fehlt die Bestellnummer zu Ihrer Retoure."
+    return {
+        "kundenRueckfrage": demo_mail(
+            f"Rückfrage zu Ihrer Retoure {retouren_id}",
+            f"{hinweis} Bitte reichen Sie die korrekte Bestellnummer nach.",
+        )
+    }
+
+
+async def ergebnis_mail_erstellen(job: ConnectedJobContext) -> dict[str, object]:
+    variables = job.variables.to_dict()
+    retouren_id = variables["retourenId"]
+    ergebnis = {"annehmen": "angenommen", "ablehnen": "abgelehnt"}[variables["entscheidung"]]
+    text = f"Ihre Retoure wurde {ergebnis}."
+    begruendung = (variables.get("entscheidungsbegruendung") or "").strip()
+    if not begruendung and ergebnis == "abgelehnt":
+        begruendung = {
+            "leicht gebraucht": "Der Artikel ist leicht gebraucht.",
+            "stark gebraucht": "Der Artikel ist stark gebraucht.",
+            "beschaedigt": "Der Artikel ist beschädigt.",
+        }.get(variables.get("warenzustand"), "")
+    if begruendung:
+        text += f"\nBegründung: {begruendung}"
+    return {"ergebnisMail": demo_mail(f"Ergebnis zu Ihrer Retoure {retouren_id}", text)}
+
+
+async def regelergebnis_uebernehmen(_job: ConnectedJobContext) -> dict[str, object]:
+    # Ältere Prozessversionen haben noch diesen Job nach der DMN-Entscheidung.
+    return {}
+
+
 # ---------------------------------------------------------------------------
 # Mock-Worker: für Schritte ohne echten Service (Label, Mails, ...)
 # Schreibt nur eine Logzeile und meldet "erledigt".
@@ -137,16 +180,16 @@ async def main() -> None:
         "send-new-retur-state": send_retourenstatus,
         "confirm-produkt-is-returnd": send_retourenstatus,
         "erfasse-wareneingang": erfasse_wareneingang,
+        "fehlendetaten-anfordern": fehlende_daten_anfordern,
+        "auto-send-result-mail": ergebnis_mail_erstellen,
+        "auto-add-answer-of-rule": regelergebnis_uebernehmen,
     }
     mock_job_types = [
         "create-returlable",
         "retur-add-to-erp-with-id",
         "send-mail-wiht-returlable",
-        "auto-send-result-mail",
-        "auto-add-answer-of-rule",
         "reinstate-payment-to-customer",
         "add-voutcher-to-customer",
-        "fehlendetaten-anfordern",
     ]
     callbacks.update(dict.fromkeys(mock_job_types, mock))
 
