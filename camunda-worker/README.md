@@ -2,6 +2,21 @@
 
 Bruno legt die Retoure in der REST-API an und veröffentlicht mit der zurückgegebenen UUID die Startnachricht in Camunda. In der Tasklist werden der Wareneingang, der Zustand und bei Bedarf eine manuelle Entscheidung bearbeitet. Operate zeigt den Verlauf sowie technische Incidents.
 
+## Automatisierter Integrationstest
+
+Starte Camunda 8 Run mit der lokalen REST-API auf Port 8080. Richte dann vom Repository-Stamm aus die Python-Umgebung ein, starte RabbitMQ und führe die Tests aus. Eine vorhandene Worker-Umgebung kannst du direkt für die Installation der Testabhängigkeiten verwenden.
+
+```sh
+uv venv --python 3.15.2 camunda-worker/.venv
+uv pip install --python camunda-worker/.venv/bin/python -r camunda-worker/requirements-test.txt
+docker compose -f messaging/docker-compose.yml up -d
+camunda-worker/.venv/bin/python -m pytest camunda-worker/tests/integration -q
+```
+
+Die Suite startet eine eigene REST-API mit temporärer SQLite-Datenbank, den gRPC-Wareneingang und einen eigenen Camunda-Worker. Sie deployt Testkopien von BPMN, DMN und Formularen und verwendet eigene Namen für Job-Typen, Nachrichten und RabbitMQ-Ressourcen. Sie schließt die User Tasks über die Camunda-API ab, einschließlich der Bestätigung der manuellen Bestandsbuchung. Die Oberfläche des ERP-Simulators gehört zur manuellen Vorführung.
+
+Die sieben Fälle prüfen Nachreichung und Geldrückerstattung, Webshop und Gutschein, die drei automatischen Ablehnungsausgänge, die manuelle Entscheidung sowie einen REST-Ausfall mit Retry bis zum Prozessende. Für den Ausfalltest stoppt die Suite ihre eigene REST-API. Nach dem Lauf beendet sie die gestarteten Testdienste und räumt die Testressourcen auf. Mit `-s` zeigt pytest die Prozessinstanz-Schlüssel für Operate an.
+
 ## Lokale Dienste starten
 
 Camunda 8 Run muss auf Port 8080 erreichbar sein. Für die Python-Dienste genügt eine gemeinsame Umgebung mit Python 3.15.2. Die folgenden Befehle beginnen im Repository-Stamm. Unter Windows ist der Python-Pfad `camunda-worker\.venv\Scripts\python.exe`.
