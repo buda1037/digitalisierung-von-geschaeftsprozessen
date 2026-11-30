@@ -1,0 +1,3 @@
+-r requirements.txt
+-r ../rest-api/requirements.txt
+pytest>=8.0

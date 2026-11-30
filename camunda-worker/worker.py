@@ -20,6 +20,8 @@ from wareneingang_pb2_grpc import WareneingangsServiceStub
 
 REST_API_URL = os.getenv("REST_API_URL", "http://127.0.0.1:8000")
 WARENEINGANG_GRPC_TARGET = os.getenv("WARENEINGANG_GRPC_TARGET", "127.0.0.1:50051")
+CAMUNDA_JOB_TYPE_PREFIX = os.getenv("CAMUNDA_JOB_TYPE_PREFIX", "")
+RABBITMQ_NAMESPACE = os.getenv("RABBITMQ_NAMESPACE", "retouren")
 WARENZUSTAENDE = {
     "neuwertig": wareneingang.NEUWERTIG,
     "beschaedigt": wareneingang.BESCHAEDIGT,
@@ -71,7 +73,7 @@ async def update_retourenstatus(job: ConnectedJobContext) -> dict[str, object]:
 
 
 def publish_status(event: ReturnStatusChanged) -> None:
-    broker = Broker()
+    broker = Broker(namespace=RABBITMQ_NAMESPACE)
     try:
         broker.publish(event)
     finally:
@@ -174,7 +176,7 @@ async def erstattung_simulieren(job: ConnectedJobContext) -> dict[str, object]:
     art, praefix = {
         "reinstate-payment-to-customer": ("geld", "DEMO-ZAHLUNG"),
         "add-voutcher-to-customer": ("gutschein", "DEMO-GUTSCHEIN"),
-    }[job.type_]
+    }[job.type_.removeprefix(CAMUNDA_JOB_TYPE_PREFIX)]
     retouren_id = variables["retourenId"]
     referenz = f"{praefix}-{variables.get('retourenUuid') or retouren_id}"
     print(f"[Erstattungs-Demo] Retoure {retouren_id}, {art}: {referenz}")
@@ -252,7 +254,10 @@ async def main() -> None:
     async with CamundaAsyncClient() as client:  # verbindet sich mit c8run (localhost:8080)
         for job_type, callback in callbacks.items():
             client.create_job_worker(
-                config=WorkerConfig(job_type=job_type, job_timeout_milliseconds=30_000),
+                config=WorkerConfig(
+                    job_type=f"{CAMUNDA_JOB_TYPE_PREFIX}{job_type}",
+                    job_timeout_milliseconds=30_000,
+                ),
                 callback=callback,
             )
         print("Worker laufen, warte auf Jobs (Strg+C beendet)")
