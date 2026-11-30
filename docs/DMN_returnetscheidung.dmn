@@ -5,10 +5,10 @@
     <decisionTable id="DecisionTable_0joqrpl" hitPolicy="FIRST">
       <input id="Input_1" biodi:width="192">
         <inputExpression id="InputExpression_1" typeRef="string">
-          <text>warenzustand</text>
+          <text>if manuellePruefungNoetig = true then "unklar" else warenzustand</text>
         </inputExpression>
         <inputValues id="UnaryTests_0yf32z7">
-          <text>"neuwertig","beschaedigt","stark gebraucht","leicht gebraucht"</text>
+          <text>"neuwertig","beschaedigt","stark gebraucht","leicht gebraucht","unklar"</text>
         </inputValues>
       </input>
       <output id="Output_1" label="entscheidung" name="entscheidung" typeRef="string">

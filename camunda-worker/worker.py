@@ -1,16 +1,31 @@
-"""Job Worker: verbindet Camunda mit unseren Sprint-2-Services.
-
-Start: c8run läuft, REST-API läuft auf Port 8000, dann
-    python worker.py
-"""
+"""Camunda-Worker für REST-Status, Wareneingang und Statusereignisse."""
 
 import asyncio
 import os
+import sys
+from pathlib import Path
+from uuid import NAMESPACE_URL, UUID, uuid5
 
+import grpc
 import httpx
 from camunda_orchestration_sdk import CamundaAsyncClient, ConnectedJobContext, WorkerConfig
 
+REPO = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(REPO / "gRPC" / "generated"), str(REPO / "messaging")]
+
+import wareneingang_pb2 as wareneingang
+from broker import Broker
+from events import ReturnStatus, ReturnStatusChanged
+from wareneingang_pb2_grpc import WareneingangsServiceStub
+
 REST_API_URL = os.getenv("REST_API_URL", "http://127.0.0.1:8000")
+WARENEINGANG_GRPC_TARGET = os.getenv("WARENEINGANG_GRPC_TARGET", "127.0.0.1:50051")
+WARENZUSTAENDE = {
+    "neuwertig": wareneingang.NEUWERTIG,
+    "beschaedigt": wareneingang.BESCHAEDIGT,
+    "leicht gebraucht": wareneingang.LEICHT_GEBRAUCHT,
+    "stark gebraucht": wareneingang.STARK_GEBRAUCHT,
+}
 
 
 # ---------------------------------------------------------------------------
@@ -41,6 +56,70 @@ async def retourendaten_validieren(job: ConnectedJobContext) -> dict[str, object
     return {"datenVollstaendig": True, "bestellung": antwort.json()}
 
 
+async def update_retourenstatus(job: ConnectedJobContext) -> dict[str, object]:
+    variables = job.variables.to_dict()
+    return_id = UUID(variables["retourenUuid"])
+    status = ReturnStatus(variables["statusZiel"])
+    async with httpx.AsyncClient(timeout=5) as http:
+        antwort = await http.patch(
+            f"{REST_API_URL}/api/v1/returns/{return_id}/status",
+            json={"status": status.value},
+        )
+        antwort.raise_for_status()
+        retoure = antwort.json()
+    return {"retourenStatus": retoure["status"], "statusGeaendertAm": retoure["updated_at"]}
+
+
+def publish_status(event: ReturnStatusChanged) -> None:
+    broker = Broker()
+    try:
+        broker.publish(event)
+    finally:
+        broker.close()
+
+
+async def send_retourenstatus(job: ConnectedJobContext) -> dict[str, object]:
+    variables = job.variables.to_dict()
+    return_id = str(UUID(variables["retourenUuid"]))
+    status = ReturnStatus(variables["retourenStatus"])
+    # Das REST-Statusmodell sieht jeden Status pro Retoure höchstens einmal vor.
+    # Bei erneutem Publizieren kann das Prozesslog anhand der ID deduplizieren.
+    event = ReturnStatusChanged(
+        return_id=return_id,
+        status=status,
+        source="camunda",
+        event_id=str(uuid5(NAMESPACE_URL, f"shopeasy/retouren/{return_id}/{status.value}")),
+        occurred_at=variables["statusGeaendertAm"],
+    )
+    await asyncio.to_thread(publish_status, event)
+    return {}
+
+
+async def erfasse_wareneingang(job: ConnectedJobContext) -> dict[str, object]:
+    variables = job.variables.to_dict()
+    request = wareneingang.ErfasseWareneingangRequest(
+        retouren_id=str(UUID(variables["retourenUuid"])),
+        zustand=WARENZUSTAENDE[variables["warenzustand"]],
+        notiz=variables.get("wareneingangNotiz") or "",
+    )
+    async with grpc.aio.insecure_channel(WARENEINGANG_GRPC_TARGET) as channel:
+        stub = WareneingangsServiceStub(channel)
+        try:
+            eintrag = await stub.ErfasseWareneingang(request, timeout=5)
+        except grpc.aio.AioRpcError as error:
+            if error.code() != grpc.StatusCode.ALREADY_EXISTS:
+                raise
+            # Camunda kann denselben Job nach einem bereits gespeicherten Aufruf erneut ausführen.
+            eintrag = await stub.GetWareneingang(
+                wareneingang.GetWareneingangRequest(retouren_id=request.retouren_id), timeout=5
+            )
+            if (eintrag.zustand, eintrag.notiz) != (request.zustand, request.notiz):
+                raise ValueError(
+                    f"Abweichende Wareneingangsdaten für {request.retouren_id}"
+                ) from error
+    return {"wareneingangId": eintrag.wareneingang_id}
+
+
 # ---------------------------------------------------------------------------
 # Mock-Worker: für Schritte ohne echten Service (Label, Mails, ...)
 # Schreibt nur eine Logzeile und meldet "erledigt".
@@ -52,27 +131,30 @@ async def mock(job: ConnectedJobContext) -> dict[str, object]:
 
 
 async def main() -> None:
+    callbacks = {
+        "retourendaten-validieren": retourendaten_validieren,
+        "update-retur": update_retourenstatus,
+        "send-new-retur-state": send_retourenstatus,
+        "confirm-produkt-is-returnd": send_retourenstatus,
+        "erfasse-wareneingang": erfasse_wareneingang,
+    }
+    mock_job_types = [
+        "create-returlable",
+        "retur-add-to-erp-with-id",
+        "send-mail-wiht-returlable",
+        "auto-send-result-mail",
+        "auto-add-answer-of-rule",
+        "reinstate-payment-to-customer",
+        "add-voutcher-to-customer",
+        "fehlendetaten-anfordern",
+    ]
+    callbacks.update(dict.fromkeys(mock_job_types, mock))
+
     async with CamundaAsyncClient() as client:  # verbindet sich mit c8run (localhost:8080)
-        client.create_job_worker(
-            config=WorkerConfig(job_type="retourendaten-validieren", job_timeout_milliseconds=30_000),
-            callback=retourendaten_validieren,
-        )
-        # Hier eure Job types eintragen, die (noch) keinen echten Service haben:
-        for job_type in [
-            "update-retur",
-            "create-returlable",
-            "retur-add-to-erp-with-id",
-            "send-mail-wiht-returlable",
-            "auto-send-result-mail",
-            "send-new-retur-state",
-            "confirm-produkt-is-returnd",
-            "auto-add-answer-of-rule",
-            "reinstate-payment-to-customer",
-            "add-voutcher-to-customer",
-            "fehlendetaten-anfordern",
-        ]:            client.create_job_worker(
+        for job_type, callback in callbacks.items():
+            client.create_job_worker(
                 config=WorkerConfig(job_type=job_type, job_timeout_milliseconds=30_000),
-                callback=mock,
+                callback=callback,
             )
         print("Worker laufen, warte auf Jobs (Strg+C beendet)")
         await client.run_workers()

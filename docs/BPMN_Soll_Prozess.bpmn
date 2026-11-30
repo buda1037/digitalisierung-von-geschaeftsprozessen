@@ -89,7 +89,6 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
         <bpmn:flowNodeRef>Event_1ttbx5v</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_0bd8qhy</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_1x742wl</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Activity_0syoe3u</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_1l5f4bs</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_1gmle6t</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_0cizj2z</bpmn:flowNodeRef>
@@ -102,7 +101,8 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
         <bpmn:flowNodeRef>Activity_0tjpmwr</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Event_1u3hucz</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Event_1ls8n6q</bpmn:flowNodeRef>
-      </bpmn:lane>
+          <bpmn:flowNodeRef>Activity_EntscheidungSpeichern</bpmn:flowNodeRef>
+    </bpmn:lane>
       <bpmn:lane id="Lane_13ey2ri" name="Lager">
         <bpmn:flowNodeRef>Gateway_0ff2nzl</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Event_0fjscoi</bpmn:flowNodeRef>
@@ -118,7 +118,9 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
         <bpmn:flowNodeRef>Activity_0ytvnbj</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_03gk9g1</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_1vk4lje</bpmn:flowNodeRef>
-      </bpmn:lane>
+          <bpmn:flowNodeRef>Activity_0syoe3u</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_ErfasseWareneingang</bpmn:flowNodeRef>
+    </bpmn:lane>
       <bpmn:lane id="Lane_12zdjpo" name="Buchhaltung">
         <bpmn:flowNodeRef>Activity_1bdekj3</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_1tmb4an</bpmn:flowNodeRef>
@@ -168,12 +170,12 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
     <bpmn:sequenceFlow id="Flow_05ybtr0" sourceRef="Activity_0zmiggf" targetRef="Event_0jmlshz" />
     <bpmn:sequenceFlow id="Flow_1iex89x" sourceRef="Activity_1bdekj3" targetRef="Gateway_03gk9g1" />
     <bpmn:sequenceFlow id="Flow_1284ei5" sourceRef="Activity_1tmb4an" targetRef="Gateway_03gk9g1" />
-    <bpmn:sequenceFlow id="Flow_0itt3d4" sourceRef="Gateway_03gk9g1" targetRef="Activity_0dj8zcg" />
+    <bpmn:sequenceFlow id="Flow_0itt3d4" sourceRef="Gateway_03gk9g1" targetRef="Activity_EntscheidungSpeichern" />
     <bpmn:sequenceFlow id="Flow_1i7t56t" sourceRef="Activity_0ytvnbj" targetRef="Gateway_03gk9g1" />
     <bpmn:sequenceFlow id="Flow_1iq8y50" sourceRef="Activity_06vw9ws" targetRef="Gateway_03gk9g1" />
     <bpmn:sequenceFlow id="Flow_0hzqe2i" sourceRef="Activity_10x1dkt" targetRef="Gateway_03gk9g1" />
     <bpmn:sequenceFlow id="Flow_1nmeng8" sourceRef="Activity_1gmle6t" targetRef="Activity_1l5f4bs" />
-    <bpmn:sequenceFlow id="Flow_1l5pwac" sourceRef="Activity_021ninw" targetRef="Activity_0syoe3u" />
+    <bpmn:sequenceFlow id="Flow_1l5pwac" sourceRef="Activity_021ninw" targetRef="Event_0fjscoi" />
     <bpmn:exclusiveGateway id="Gateway_0bd8qhy">
       <bpmn:incoming>Flow_1htgis2</bpmn:incoming>
       <bpmn:incoming>Flow_08r7ewu</bpmn:incoming>
@@ -187,11 +189,14 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
       <bpmn:incoming>Flow_1y5qg7g</bpmn:incoming>
       <bpmn:outgoing>Flow_16i7dun</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:serviceTask id="Activity_0syoe3u" name="Retourenstatus updaten">
+    <bpmn:serviceTask id="Activity_0syoe3u" name="Wareneingangsstatus speichern">
       <bpmn:extensionElements>
         <zeebe:taskDefinition type="update-retur" />
+        <zeebe:ioMapping>
+          <zeebe:input source='="RECEIVED"' target="statusZiel" />
+        </zeebe:ioMapping>
       </bpmn:extensionElements>
-      <bpmn:incoming>Flow_1l5pwac</bpmn:incoming>
+      <bpmn:incoming>Flow_1uxxx5e</bpmn:incoming>
       <bpmn:outgoing>Flow_0vjhnm8</bpmn:outgoing>
     </bpmn:serviceTask>
     <bpmn:serviceTask id="Activity_1l5f4bs" name="Retourenlabel anhand Daten erzeugen">
@@ -236,19 +241,19 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
     </bpmn:sendTask>
     <bpmn:sequenceFlow id="Flow_114g6q6" sourceRef="Activity_1hwdhah" targetRef="Activity_0q1suhs" />
     <bpmn:sequenceFlow id="Flow_1vex721" sourceRef="Activity_0q1suhs" targetRef="Gateway_04n4a2u" />
-    <bpmn:sequenceFlow id="Flow_0vjhnm8" sourceRef="Activity_0syoe3u" targetRef="Activity_1gqecho" />
+    <bpmn:sequenceFlow id="Flow_0vjhnm8" sourceRef="Activity_0syoe3u" targetRef="Activity_054xv8z" />
     <bpmn:sendTask id="Activity_0dj8zcg" name="Automatische Ergebnis-Mail schicken">
       <bpmn:extensionElements>
         <zeebe:taskDefinition type="auto-send-result-mail" />
       </bpmn:extensionElements>
-      <bpmn:incoming>Flow_0itt3d4</bpmn:incoming>
+      <bpmn:incoming>Flow_0waumbp</bpmn:incoming>
       <bpmn:outgoing>Flow_05sk6nu</bpmn:outgoing>
     </bpmn:sendTask>
     <bpmn:sendTask id="Activity_1gqecho" name="Retourenstatus senden">
       <bpmn:extensionElements>
         <zeebe:taskDefinition type="send-new-retur-state" />
       </bpmn:extensionElements>
-      <bpmn:incoming>Flow_0vjhnm8</bpmn:incoming>
+      <bpmn:incoming>Flow_EntscheidungSenden</bpmn:incoming>
       <bpmn:outgoing>Flow_0waumbp</bpmn:outgoing>
     </bpmn:sendTask>
     <bpmn:exclusiveGateway id="Gateway_0ff2nzl" name="Manuelle Entscheidung?">
@@ -257,6 +262,7 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
       <bpmn:outgoing>Flow_13716uo</bpmn:outgoing>
     </bpmn:exclusiveGateway>
     <bpmn:intermediateCatchEvent id="Event_0fjscoi" name="Wareneingangsmeldung erwarten">
+      <bpmn:incoming>Flow_1l5pwac</bpmn:incoming>
       <bpmn:outgoing>Flow_0rb7c8x</bpmn:outgoing>
       <bpmn:messageEventDefinition id="MessageEventDefinition_1soh762" messageRef="Message_10nkhv6" />
     </bpmn:intermediateCatchEvent>
@@ -265,18 +271,18 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
         <zeebe:userTask />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_0rb7c8x</bpmn:incoming>
-      <bpmn:incoming>Flow_0waumbp</bpmn:incoming>
       <bpmn:outgoing>Flow_1uxxx5e</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:sendTask id="Activity_054xv8z" name="Wareneingang bestätigen">
       <bpmn:extensionElements>
         <zeebe:taskDefinition type="confirm-produkt-is-returnd" />
       </bpmn:extensionElements>
-      <bpmn:incoming>Flow_1uxxx5e</bpmn:incoming>
+      <bpmn:incoming>Flow_0vjhnm8</bpmn:incoming>
       <bpmn:outgoing>Flow_0bapu7r</bpmn:outgoing>
     </bpmn:sendTask>
     <bpmn:userTask id="Activity_14ensk2" name="Warenzustand standardisiert eintragen">
       <bpmn:extensionElements>
+        <zeebe:formDefinition formId="retouren-warenzustand" bindingType="deployment" />
         <zeebe:userTask />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_0bapu7r</bpmn:incoming>
@@ -286,7 +292,7 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
       <bpmn:extensionElements>
         <zeebe:calledDecision decisionId="retourenentscheidung" resultVariable="entscheidung" />
       </bpmn:extensionElements>
-      <bpmn:incoming>Flow_05bsb6v</bpmn:incoming>
+      <bpmn:incoming>Flow_WareneingangZurDMN</bpmn:incoming>
       <bpmn:outgoing>Flow_11kf9pi</bpmn:outgoing>
     </bpmn:businessRuleTask>
     <bpmn:serviceTask id="Activity_131jyeh" name="Automatisch Regelergebnis eintragen">
@@ -307,9 +313,9 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=entscheidung = "annehmen" or entscheidung = "ablehnen"</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_0rb7c8x" sourceRef="Event_0fjscoi" targetRef="Activity_0lf8il6" />
-    <bpmn:sequenceFlow id="Flow_1uxxx5e" sourceRef="Activity_0lf8il6" targetRef="Activity_054xv8z" />
+    <bpmn:sequenceFlow id="Flow_1uxxx5e" sourceRef="Activity_0lf8il6" targetRef="Activity_0syoe3u" />
     <bpmn:sequenceFlow id="Flow_0bapu7r" sourceRef="Activity_054xv8z" targetRef="Activity_14ensk2" />
-    <bpmn:sequenceFlow id="Flow_05bsb6v" sourceRef="Activity_14ensk2" targetRef="Activity_0185noj" />
+    <bpmn:sequenceFlow id="Flow_05bsb6v" sourceRef="Activity_14ensk2" targetRef="Activity_ErfasseWareneingang" />
     <bpmn:sequenceFlow id="Flow_1otz4b9" sourceRef="Activity_131jyeh" targetRef="Gateway_04n4a2u" />
     <bpmn:sequenceFlow id="Flow_12wqng9" name="Ja" sourceRef="Gateway_04n4a2u" targetRef="Activity_1vk4lje">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=entscheidung = "annehmen"</bpmn:conditionExpression>
@@ -317,9 +323,7 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
     <bpmn:sequenceFlow id="Flow_1uthzi9" name="Nein" sourceRef="Gateway_04n4a2u" targetRef="Gateway_17h01kg">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=entscheidung = "ablehnen"</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_1g3prem" sourceRef="Gateway_17h01kg" targetRef="Activity_0ytvnbj">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=warenzustand = "leicht gebraucht"</bpmn:conditionExpression>
-    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1g3prem" sourceRef="Gateway_17h01kg" targetRef="Activity_0ytvnbj" />
     <bpmn:sequenceFlow id="Flow_02d8jya" sourceRef="Gateway_17h01kg" targetRef="Activity_06vw9ws">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=warenzustand = "beschaedigt"</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
@@ -342,6 +346,7 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
     </bpmn:serviceTask>
     <bpmn:userTask id="Activity_1hwdhah" name="Grenzfall manuell prüfen und begründet entscheiden">
       <bpmn:extensionElements>
+        <zeebe:formDefinition formId="retouren-manuelle-entscheidung" bindingType="deployment" />
         <zeebe:userTask />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_13716uo</bpmn:incoming>
@@ -362,7 +367,7 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
       <bpmn:incoming>Flow_0s7ljz7</bpmn:incoming>
       <bpmn:outgoing>Flow_0hzqe2i</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="Gateway_17h01kg">
+    <bpmn:exclusiveGateway id="Gateway_17h01kg" default="Flow_1g3prem">
       <bpmn:incoming>Flow_1uthzi9</bpmn:incoming>
       <bpmn:outgoing>Flow_1g3prem</bpmn:outgoing>
       <bpmn:outgoing>Flow_0s7ljz7</bpmn:outgoing>
@@ -400,7 +405,7 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
       <bpmn:outgoing>Flow_08r7ewu</bpmn:outgoing>
       <bpmn:messageEventDefinition id="MessageEventDefinition_0edh7ek" messageRef="Message_3u9spit" />
     </bpmn:startEvent>
-    <bpmn:sequenceFlow id="Flow_0waumbp" sourceRef="Activity_1gqecho" targetRef="Activity_0lf8il6" />
+    <bpmn:sequenceFlow id="Flow_0waumbp" sourceRef="Activity_1gqecho" targetRef="Activity_0dj8zcg" />
     <bpmn:userTask id="Activity_1vk4lje" name="Bestandsbuchung im ERP eintragen">
       <bpmn:extensionElements>
         <zeebe:userTask />
@@ -408,7 +413,25 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
       <bpmn:incoming>Flow_12wqng9</bpmn:incoming>
       <bpmn:outgoing>Flow_055bjii</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:association id="Association_1jkpplj" associationDirection="None" sourceRef="TextAnnotation_08z1w2b" targetRef="Activity_1gqecho" />
+    <bpmn:sequenceFlow id="Flow_WareneingangZurDMN" sourceRef="Activity_ErfasseWareneingang" targetRef="Activity_0185noj" />
+    <bpmn:sequenceFlow id="Flow_EntscheidungSenden" sourceRef="Activity_EntscheidungSpeichern" targetRef="Activity_1gqecho" />
+    <bpmn:serviceTask id="Activity_ErfasseWareneingang" name="Wareneingang per gRPC erfassen">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="erfasse-wareneingang" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_05bsb6v</bpmn:incoming>
+      <bpmn:outgoing>Flow_WareneingangZurDMN</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_EntscheidungSpeichern" name="Entscheidungsstatus speichern">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="update-retur" />
+        <zeebe:ioMapping>
+          <zeebe:input source='=if entscheidung = "annehmen" then "APPROVED" else "REJECTED"' target="statusZiel" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0itt3d4</bpmn:incoming>
+      <bpmn:outgoing>Flow_EntscheidungSenden</bpmn:outgoing>
+    </bpmn:serviceTask>
     <bpmn:association id="Association_1ns38nc" associationDirection="None" sourceRef="Activity_054xv8z" targetRef="TextAnnotation_08z1w2b" />
     <bpmn:association id="Association_0bbgjck" associationDirection="None" sourceRef="Gateway_0ztap1r" targetRef="TextAnnotation_0bg243e" />
     <bpmn:association id="Association_1fo5z8y" associationDirection="None" sourceRef="Event_1u3hucz" targetRef="TextAnnotation_1rxlvpo" />
@@ -428,12 +451,12 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
   <bpmn:message id="Message_0na1kqj" name="RetoureMarktplatz" />
   <bpmn:message id="Message_13gfchc" name="DatenNachgereicht">
     <bpmn:extensionElements>
-      <zeebe:subscription correlationKey="=retourenId" />
+      <zeebe:subscription correlationKey="=retourenUuid" />
     </bpmn:extensionElements>
   </bpmn:message>
   <bpmn:message id="Message_10nkhv6" name="Wareneingang">
     <bpmn:extensionElements>
-      <zeebe:subscription correlationKey="=retourenId" />
+      <zeebe:subscription correlationKey="=retourenUuid" />
     </bpmn:extensionElements>
   </bpmn:message>
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">
@@ -516,9 +539,9 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_1ttbx5v_di" bpmnElement="Event_1ttbx5v">
-        <dc:Bounds x="2802" y="542" width="36" height="36" />
+        <dc:Bounds x="2902" y="542" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2796" y="585" width="49" height="27" />
+          <dc:Bounds x="2896" y="585" width="49" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_0fotaix_di" bpmnElement="Event_16lkz6h">
@@ -542,7 +565,7 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0ois6dq_di" bpmnElement="Activity_0syoe3u">
-        <dc:Bounds x="1130" y="520" width="100" height="80" />
+        <dc:Bounds x="1400" y="720" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_10wrpdm_di" bpmnElement="Activity_1l5f4bs">
         <dc:Bounds x="880" y="520" width="100" height="80" />
@@ -568,45 +591,45 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
         <dc:Bounds x="1000" y="520" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1ebos7q_di" bpmnElement="Activity_0dj8zcg">
-        <dc:Bounds x="2640" y="520" width="100" height="80" />
+        <dc:Bounds x="2760" y="520" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1yh69ea_di" bpmnElement="Activity_1gqecho">
-        <dc:Bounds x="1260" y="520" width="100" height="80" />
+        <dc:Bounds x="2630" y="520" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gateway_0ff2nzl_di" bpmnElement="Gateway_0ff2nzl" isMarkerVisible="true">
-        <dc:Bounds x="1925" y="735" width="50" height="50" />
+        <dc:Bounds x="2005" y="735" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1914" y="792" width="73" height="27" />
+          <dc:Bounds x="1994" y="792" width="73" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_0qtaoah_di" bpmnElement="Event_0fjscoi">
-        <dc:Bounds x="1352" y="742" width="36" height="36" />
+        <dc:Bounds x="1202" y="742" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1327" y="785" width="86" height="27" />
+          <dc:Bounds x="1177" y="785" width="86" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1bckmcx_di" bpmnElement="Activity_0lf8il6">
-        <dc:Bounds x="1440" y="720" width="100" height="80" />
+        <dc:Bounds x="1280" y="720" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0qukkh6_di" bpmnElement="Activity_054xv8z">
-        <dc:Bounds x="1560" y="720" width="100" height="80" />
+        <dc:Bounds x="1520" y="720" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_088cq7o_di" bpmnElement="Activity_14ensk2">
-        <dc:Bounds x="1690" y="720" width="100" height="80" />
+        <dc:Bounds x="1640" y="720" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1ebim8w_di" bpmnElement="Activity_0185noj">
-        <dc:Bounds x="1810" y="720" width="100" height="80" />
+        <dc:Bounds x="1880" y="720" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0aeumqh_di" bpmnElement="Activity_131jyeh">
-        <dc:Bounds x="2020" y="720" width="100" height="80" />
+        <dc:Bounds x="2090" y="720" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gateway_04n4a2u_di" bpmnElement="Gateway_04n4a2u" isMarkerVisible="true">
-        <dc:Bounds x="2175" y="735" width="50" height="50" />
+        <dc:Bounds x="2215" y="735" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2214" y="733" width="54" height="14" />
+          <dc:Bounds x="2254" y="733" width="54" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1p9t44w_di" bpmnElement="Activity_1bdekj3">
@@ -616,7 +639,7 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
         <dc:Bounds x="2550" y="1230" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1kwfskp_di" bpmnElement="Activity_1hwdhah">
-        <dc:Bounds x="1900" y="540" width="100" height="80" />
+        <dc:Bounds x="1980" y="540" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0s8my6y_di" bpmnElement="Activity_0q1suhs">
@@ -693,10 +716,10 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
         <di:waypoint x="1000" y="560" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_13716uo_di" bpmnElement="Flow_13716uo">
-        <di:waypoint x="1950" y="730" />
-        <di:waypoint x="1950" y="620" />
+        <di:waypoint x="2030" y="735" />
+        <di:waypoint x="2030" y="620" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1959" y="673" width="12" height="14" />
+          <dc:Bounds x="2039" y="673" width="12" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_055bjii_di" bpmnElement="Flow_055bjii">
@@ -715,8 +738,8 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
         <di:waypoint x="2550" y="1270" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_05sk6nu_di" bpmnElement="Flow_05sk6nu">
-        <di:waypoint x="2740" y="560" />
-        <di:waypoint x="2802" y="560" />
+        <di:waypoint x="2860" y="560" />
+        <di:waypoint x="2902" y="560" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0z6h9j6_di" bpmnElement="Flow_0z6h9j6">
         <di:waypoint x="308" y="1490" />
@@ -738,7 +761,9 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0itt3d4_di" bpmnElement="Flow_0itt3d4">
         <di:waypoint x="2690" y="835" />
-        <di:waypoint x="2690" y="600" />
+        <di:waypoint x="2690" y="650" />
+        <di:waypoint x="2550" y="650" />
+        <di:waypoint x="2550" y="600" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1i7t56t_di" bpmnElement="Flow_1i7t56t">
         <di:waypoint x="2560" y="760" />
@@ -762,7 +787,8 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1l5pwac_di" bpmnElement="Flow_1l5pwac">
         <di:waypoint x="1100" y="560" />
-        <di:waypoint x="1130" y="560" />
+        <di:waypoint x="1220" y="560" />
+        <di:waypoint x="1220" y="742" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0m2wrl0_di" bpmnElement="Flow_0m2wrl0">
         <di:waypoint x="695" y="560" />
@@ -790,59 +816,62 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
         <di:waypoint x="560" y="520" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_114g6q6_di" bpmnElement="Flow_114g6q6">
-        <di:waypoint x="2000" y="580" />
+        <di:waypoint x="2080" y="580" />
         <di:waypoint x="2150" y="580" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1vex721_di" bpmnElement="Flow_1vex721">
         <di:waypoint x="2200" y="620" />
-        <di:waypoint x="2200" y="735" />
+        <di:waypoint x="2200" y="660" />
+        <di:waypoint x="2240" y="660" />
+        <di:waypoint x="2240" y="735" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0vjhnm8_di" bpmnElement="Flow_0vjhnm8">
-        <di:waypoint x="1230" y="560" />
-        <di:waypoint x="1260" y="560" />
+        <di:waypoint x="1500" y="760" />
+        <di:waypoint x="1520" y="760" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_11kf9pi_di" bpmnElement="Flow_11kf9pi">
-        <di:waypoint x="1910" y="760" />
-        <di:waypoint x="1925" y="760" />
+        <di:waypoint x="1980" y="760" />
+        <di:waypoint x="2005" y="760" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1srd0ta_di" bpmnElement="Flow_1srd0ta">
-        <di:waypoint x="1975" y="760" />
-        <di:waypoint x="2020" y="760" />
+        <di:waypoint x="2055" y="760" />
+        <di:waypoint x="2090" y="760" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1986" y="742" width="23" height="14" />
+          <dc:Bounds x="2061" y="742" width="23" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0rb7c8x_di" bpmnElement="Flow_0rb7c8x">
-        <di:waypoint x="1388" y="760" />
-        <di:waypoint x="1440" y="760" />
+        <di:waypoint x="1238" y="760" />
+        <di:waypoint x="1280" y="760" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1uxxx5e_di" bpmnElement="Flow_1uxxx5e">
-        <di:waypoint x="1540" y="760" />
-        <di:waypoint x="1560" y="760" />
+        <di:waypoint x="1380" y="760" />
+        <di:waypoint x="1400" y="760" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0bapu7r_di" bpmnElement="Flow_0bapu7r">
-        <di:waypoint x="1660" y="760" />
-        <di:waypoint x="1690" y="760" />
+        <di:waypoint x="1620" y="760" />
+        <di:waypoint x="1640" y="760" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_05bsb6v_di" bpmnElement="Flow_05bsb6v">
-        <di:waypoint x="1790" y="760" />
-        <di:waypoint x="1810" y="760" />
+        <di:waypoint x="1740" y="760" />
+        <di:waypoint x="1760" y="760" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1otz4b9_di" bpmnElement="Flow_1otz4b9">
-        <di:waypoint x="2120" y="760" />
-        <di:waypoint x="2175" y="760" />
+        <di:waypoint x="2190" y="760" />
+        <di:waypoint x="2215" y="760" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_12wqng9_di" bpmnElement="Flow_12wqng9">
-        <di:waypoint x="2200" y="785" />
-        <di:waypoint x="2200" y="950" />
+        <di:waypoint x="2240" y="785" />
+        <di:waypoint x="2240" y="950" />
         <di:waypoint x="2110" y="950" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="2183" y="936" width="12" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1uthzi9_di" bpmnElement="Flow_1uthzi9">
-        <di:waypoint x="2220" y="765" />
-        <di:waypoint x="2220" y="860" />
+        <di:waypoint x="2265" y="760" />
+        <di:waypoint x="2280" y="760" />
+        <di:waypoint x="2280" y="860" />
         <di:waypoint x="2295" y="860" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="2244" y="843" width="23" height="14" />
@@ -862,23 +891,17 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
         <di:waypoint x="2320" y="960" />
         <di:waypoint x="2460" y="960" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Association_1jkpplj_di" bpmnElement="Association_1jkpplj">
-        <di:waypoint x="1510" y="621" />
-        <di:waypoint x="1360" y="564" />
-      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Association_1ns38nc_di" bpmnElement="Association_1ns38nc">
-        <di:waypoint x="1593" y="720" />
-        <di:waypoint x="1575" y="677" />
+        <di:waypoint x="1570" y="720" />
+        <di:waypoint x="1570" y="680" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0waumbp_di" bpmnElement="Flow_0waumbp">
-        <di:waypoint x="1310" y="600" />
-        <di:waypoint x="1310" y="870" />
-        <di:waypoint x="1480" y="870" />
-        <di:waypoint x="1480" y="800" />
+        <di:waypoint x="2730" y="560" />
+        <di:waypoint x="2760" y="560" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Association_0w3yvhx_di" bpmnElement="Association_0w3yvhx">
-        <di:waypoint x="1941" y="540" />
-        <di:waypoint x="1936" y="516" />
+        <di:waypoint x="2030" y="540" />
+        <di:waypoint x="2030" y="516" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="TextAnnotation_051dyds_di" bpmnElement="TextAnnotation_051dyds">
         <dc:Bounds x="1100" y="430" width="102" height="43" />
@@ -889,7 +912,7 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_1t3s9r9_di" bpmnElement="TextAnnotation_1t3s9r9">
-        <dc:Bounds x="1680" y="870" width="140" height="57" />
+        <dc:Bounds x="1650" y="837" width="140" height="57" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_0sb3q06_di" bpmnElement="TextAnnotation_0sb3q06">
@@ -929,12 +952,18 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
         <di:waypoint x="1120" y="198" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_03fgyla_di" bpmnElement="Flow_03fgyla">
-        <di:waypoint x="2670" y="520" />
+        <di:waypoint x="2810" y="520" />
+        <di:waypoint x="2810" y="360" />
+        <di:waypoint x="2670" y="360" />
         <di:waypoint x="2670" y="198" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1vzij7r_di" bpmnElement="Flow_1vzij7r">
-        <di:waypoint x="1370" y="220" />
-        <di:waypoint x="1370" y="742" />
+        <di:waypoint x="1330" y="220" />
+        <di:waypoint x="1330" y="350" />
+        <di:waypoint x="1160" y="350" />
+        <di:waypoint x="1160" y="710" />
+        <di:waypoint x="1209" y="710" />
+        <di:waypoint x="1209" y="746" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_17k89tn_di" bpmnElement="Flow_17k89tn">
         <di:waypoint x="670" y="430" />
@@ -945,37 +974,52 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
         <di:waypoint x="800" y="452" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0ppasnp_di" bpmnElement="Flow_0ppasnp">
-        <di:waypoint x="1310" y="520" />
-        <di:waypoint x="1310" y="330" />
+        <di:waypoint x="2680" y="520" />
+        <di:waypoint x="2680" y="330" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_12l40kv_di" bpmnElement="Flow_12l40kv">
-        <di:waypoint x="1650" y="720" />
-        <di:waypoint x="1650" y="330" />
+        <di:waypoint x="1590" y="720" />
+        <di:waypoint x="1635" y="690" />
+        <di:waypoint x="1635" y="330" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Association_0n3fr4x_di" bpmnElement="Association_0n3fr4x">
         <di:waypoint x="1086" y="520" />
         <di:waypoint x="1129" y="473" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Association_192x8gm_di" bpmnElement="Association_192x8gm">
-        <di:waypoint x="2726" y="520" />
-        <di:waypoint x="2769" y="473" />
+        <di:waypoint x="2800" y="520" />
+        <di:waypoint x="2800" y="473" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Association_0jom20h_di" bpmnElement="Association_0jom20h">
-        <di:waypoint x="1747" y="870" />
-        <di:waypoint x="1741" y="800" />
+        <di:waypoint x="1690" y="800" />
+        <di:waypoint x="1690" y="837" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Association_1xry3ty_di" bpmnElement="Association_1xry3ty">
-        <di:waypoint x="1875" y="800" />
-        <di:waypoint x="1893" y="850" />
+        <di:waypoint x="1930" y="800" />
+        <di:waypoint x="1930" y="850" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Association_12s00tl_di" bpmnElement="Association_12s00tl">
         <di:waypoint x="836" y="520" />
         <di:waypoint x="866" y="487" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="TextAnnotation_18f3b22_di" bpmnElement="TextAnnotation_18f3b22">
-        <dc:Bounds x="1899" y="387" width="102" height="129" />
+        <dc:Bounds x="1980" y="387" width="102" height="129" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_ErfasseWareneingang_di" bpmnElement="Activity_ErfasseWareneingang">
+        <dc:Bounds x="1760" y="720" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_EntscheidungSpeichern_di" bpmnElement="Activity_EntscheidungSpeichern">
+        <dc:Bounds x="2500" y="520" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_WareneingangZurDMN_di" bpmnElement="Flow_WareneingangZurDMN">
+        <di:waypoint x="1860" y="760" />
+        <di:waypoint x="1880" y="760" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_EntscheidungSenden_di" bpmnElement="Flow_EntscheidungSenden">
+        <di:waypoint x="2600" y="560" />
+        <di:waypoint x="2630" y="560" />
+      </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>

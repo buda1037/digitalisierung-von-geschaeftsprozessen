@@ -1,0 +1,26 @@
+{
+  "id": "retouren-manuelle-entscheidung",
+  "type": "default",
+  "executionPlatform": "Camunda Cloud",
+  "schemaVersion": 18,
+  "components": [
+    {
+      "id": "Feld_Entscheidung",
+      "type": "select",
+      "key": "entscheidung",
+      "label": "Entscheidung",
+      "values": [
+        {"label": "Annehmen", "value": "annehmen"},
+        {"label": "Ablehnen", "value": "ablehnen"}
+      ],
+      "validate": {"required": true}
+    },
+    {
+      "id": "Feld_Begruendung",
+      "type": "textarea",
+      "key": "entscheidungsbegruendung",
+      "label": "Begründung",
+      "validate": {"required": true}
+    }
+  ]
+}

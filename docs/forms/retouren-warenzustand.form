@@ -1,0 +1,33 @@
+{
+  "id": "retouren-warenzustand",
+  "type": "default",
+  "executionPlatform": "Camunda Cloud",
+  "schemaVersion": 18,
+  "components": [
+    {
+      "id": "Feld_Warenzustand",
+      "type": "select",
+      "key": "warenzustand",
+      "label": "Warenzustand",
+      "values": [
+        {"label": "Neuwertig", "value": "neuwertig"},
+        {"label": "Leicht gebraucht", "value": "leicht gebraucht"},
+        {"label": "Stark gebraucht", "value": "stark gebraucht"},
+        {"label": "Beschädigt", "value": "beschaedigt"}
+      ],
+      "validate": {"required": true}
+    },
+    {
+      "id": "Feld_ManuellePruefung",
+      "type": "checkbox",
+      "key": "manuellePruefungNoetig",
+      "label": "Manuelle Prüfung erforderlich"
+    },
+    {
+      "id": "Feld_WareneingangNotiz",
+      "type": "textarea",
+      "key": "wareneingangNotiz",
+      "label": "Notiz zum Wareneingang"
+    }
+  ]
+}
