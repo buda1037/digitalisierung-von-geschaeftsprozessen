@@ -1,17 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_0zmjwou" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.52.0" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
   <bpmn:collaboration id="Collaboration_02jj3ka">
-    <bpmn:participant id="Participant_09ykpdl" name="Kund:in" processRef="Process_0ibh103" />
     <bpmn:participant id="Participant_0kvhrgd" name="ShopEasy GmbH" processRef="Process_0knbop8" />
-    <bpmn:messageFlow id="Flow_1y8fqw2" sourceRef="Activity_0zs6ku7" targetRef="Event_1ls8n6q" />
-    <bpmn:messageFlow id="Flow_1g8sfw3" sourceRef="Activity_0zs6ku7" targetRef="Event_1u3hucz" />
-    <bpmn:messageFlow id="Flow_1o4dcr5" sourceRef="Activity_021ninw" targetRef="Event_14xhe98" />
-    <bpmn:messageFlow id="Flow_03fgyla" sourceRef="Activity_0dj8zcg" targetRef="Event_131jm5d" />
-    <bpmn:messageFlow id="Flow_1vzij7r" sourceRef="Activity_0eus8kh" targetRef="Event_0fjscoi" />
-    <bpmn:messageFlow id="Flow_17k89tn" sourceRef="Activity_0tjpmwr" targetRef="Participant_09ykpdl" />
-    <bpmn:messageFlow id="Flow_0290tx3" sourceRef="Participant_09ykpdl" targetRef="Event_07lz425" />
-    <bpmn:messageFlow id="Flow_0ppasnp" sourceRef="Activity_1gqecho" targetRef="Participant_09ykpdl" />
-    <bpmn:messageFlow id="Flow_12l40kv" sourceRef="Activity_054xv8z" targetRef="Participant_09ykpdl" />
     <bpmn:textAnnotation id="TextAnnotation_051dyds">
       <bpmn:text>Mail-Template oder KI-Text</bpmn:text>
     </bpmn:textAnnotation>
@@ -47,42 +37,6 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
     <bpmn:association id="Association_12s00tl" associationDirection="None" sourceRef="Activity_1gmle6t" targetRef="TextAnnotation_0m3600n" />
     <bpmn:association id="Association_0w3yvhx" associationDirection="None" sourceRef="Activity_1hwdhah" targetRef="TextAnnotation_18f3b22" />
   </bpmn:collaboration>
-  <bpmn:process id="Process_0ibh103" isExecutable="false">
-    <bpmn:startEvent id="StartEvent_1">
-      <bpmn:outgoing>Flow_1ddna3u</bpmn:outgoing>
-    </bpmn:startEvent>
-    <bpmn:task id="Activity_0zs6ku7" name="Retoure anmelden">
-      <bpmn:incoming>Flow_1ddna3u</bpmn:incoming>
-      <bpmn:outgoing>Flow_0uyek83</bpmn:outgoing>
-    </bpmn:task>
-    <bpmn:sequenceFlow id="Flow_1ddna3u" sourceRef="StartEvent_1" targetRef="Activity_0zs6ku7" />
-    <bpmn:intermediateCatchEvent id="Event_14xhe98" name="Versandlabel erhalten">
-      <bpmn:incoming>Flow_0uyek83</bpmn:incoming>
-      <bpmn:outgoing>Flow_1un1h8n</bpmn:outgoing>
-      <bpmn:messageEventDefinition id="MessageEventDefinition_12cn9in" messageRef="Message_04urbkk" />
-    </bpmn:intermediateCatchEvent>
-    <bpmn:sequenceFlow id="Flow_0uyek83" sourceRef="Activity_0zs6ku7" targetRef="Event_14xhe98" />
-    <bpmn:sequenceFlow id="Flow_1un1h8n" sourceRef="Event_14xhe98" targetRef="Activity_0eus8kh" />
-    <bpmn:sequenceFlow id="Flow_18c7ed9" sourceRef="Activity_0eus8kh" targetRef="Event_131jm5d" />
-    <bpmn:intermediateCatchEvent id="Event_131jm5d" name="Ergebnis per Mail">
-      <bpmn:incoming>Flow_18c7ed9</bpmn:incoming>
-      <bpmn:outgoing>Flow_0aouta3</bpmn:outgoing>
-      <bpmn:messageEventDefinition id="MessageEventDefinition_0f31210" messageRef="Message_24u5qr5" />
-    </bpmn:intermediateCatchEvent>
-    <bpmn:sequenceFlow id="Flow_0aouta3" sourceRef="Event_131jm5d" targetRef="Activity_008kgah" />
-    <bpmn:endEvent id="Event_19nsnsq">
-      <bpmn:incoming>Flow_02q3094</bpmn:incoming>
-    </bpmn:endEvent>
-    <bpmn:sequenceFlow id="Flow_02q3094" sourceRef="Activity_008kgah" targetRef="Event_19nsnsq" />
-    <bpmn:task id="Activity_008kgah" name="Ergebnis ansehen">
-      <bpmn:incoming>Flow_0aouta3</bpmn:incoming>
-      <bpmn:outgoing>Flow_02q3094</bpmn:outgoing>
-    </bpmn:task>
-    <bpmn:manualTask id="Activity_0eus8kh" name="Warenrückversand">
-      <bpmn:incoming>Flow_1un1h8n</bpmn:incoming>
-      <bpmn:outgoing>Flow_18c7ed9</bpmn:outgoing>
-    </bpmn:manualTask>
-  </bpmn:process>
   <bpmn:process id="Process_0knbop8" isExecutable="true">
     <bpmn:laneSet id="LaneSet_1hj6ya2">
       <bpmn:lane id="Lane_1r2m10v" name="Kundenservice">
@@ -428,16 +382,6 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
     <bpmn:association id="Association_1fo5z8y" associationDirection="None" sourceRef="Event_1u3hucz" targetRef="TextAnnotation_1rxlvpo" />
     <bpmn:association id="Association_1utsz42" associationDirection="None" sourceRef="TextAnnotation_1rxlvpo" targetRef="Event_1ls8n6q" />
   </bpmn:process>
-  <bpmn:message id="Message_24u5qr5" name="Message_24u5qr5">
-    <bpmn:extensionElements>
-      <zeebe:subscription correlationKey="=retourenId" />
-    </bpmn:extensionElements>
-  </bpmn:message>
-  <bpmn:message id="Message_04urbkk" name="Versandlabel">
-    <bpmn:extensionElements>
-      <zeebe:subscription correlationKey="=retourenId" />
-    </bpmn:extensionElements>
-  </bpmn:message>
   <bpmn:message id="Message_3u9spit" name="RetoureWebshop" />
   <bpmn:message id="Message_0na1kqj" name="RetoureMarktplatz" />
   <bpmn:message id="Message_13gfchc" name="DatenNachgereicht">
@@ -452,63 +396,6 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
   </bpmn:message>
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">
     <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_02jj3ka">
-      <bpmndi:BPMNShape id="Participant_09ykpdl_di" bpmnElement="Participant_09ykpdl" isHorizontal="true">
-        <dc:Bounds x="120" y="80" width="2908" height="250" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
-        <dc:Bounds x="182" y="162" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0zs6ku7_di" bpmnElement="Activity_0zs6ku7">
-        <dc:Bounds x="270" y="140" width="100" height="80" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_1umxg7e_di" bpmnElement="Event_14xhe98">
-        <dc:Bounds x="1102" y="162" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1088" y="132" width="64" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_0o5gjlf_di" bpmnElement="Event_131jm5d">
-        <dc:Bounds x="2652" y="162" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="2627" y="138" width="86" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_19nsnsq_di" bpmnElement="Event_19nsnsq">
-        <dc:Bounds x="2892" y="162" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_008kgah_di" bpmnElement="Activity_008kgah">
-        <dc:Bounds x="2740" y="140" width="100" height="80" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_1qymyi9_di" bpmnElement="Activity_0eus8kh">
-        <dc:Bounds x="1280" y="140" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_1ddna3u_di" bpmnElement="Flow_1ddna3u">
-        <di:waypoint x="218" y="180" />
-        <di:waypoint x="270" y="180" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0uyek83_di" bpmnElement="Flow_0uyek83">
-        <di:waypoint x="370" y="180" />
-        <di:waypoint x="1102" y="180" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_1un1h8n_di" bpmnElement="Flow_1un1h8n">
-        <di:waypoint x="1138" y="180" />
-        <di:waypoint x="1280" y="180" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_18c7ed9_di" bpmnElement="Flow_18c7ed9">
-        <di:waypoint x="1380" y="180" />
-        <di:waypoint x="2652" y="180" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0aouta3_di" bpmnElement="Flow_0aouta3">
-        <di:waypoint x="2688" y="180" />
-        <di:waypoint x="2740" y="180" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_02q3094_di" bpmnElement="Flow_02q3094">
-        <di:waypoint x="2840" y="180" />
-        <di:waypoint x="2892" y="180" />
-      </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Participant_0kvhrgd_di" bpmnElement="Participant_0kvhrgd" isHorizontal="true">
         <dc:Bounds x="120" y="380" width="2910" height="1170" />
         <bpmndi:BPMNLabel />
@@ -918,53 +805,6 @@ Ungenaue Ergebnisse weist System als Grenzfall aus und erwartet manuelle Entsche
         <dc:Bounds x="850" y="430" width="140" height="57" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_1y8fqw2_di" bpmnElement="Flow_1y8fqw2">
-        <di:waypoint x="320" y="220" />
-        <di:waypoint x="320" y="500" />
-        <di:waypoint x="362" y="500" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_1g8sfw3_di" bpmnElement="Flow_1g8sfw3">
-        <di:waypoint x="281" y="220" />
-        <di:waypoint x="281" y="610" />
-        <di:waypoint x="362" y="610" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_1o4dcr5_di" bpmnElement="Flow_1o4dcr5">
-        <di:waypoint x="1090" y="520" />
-        <di:waypoint x="1090" y="359" />
-        <di:waypoint x="1120" y="359" />
-        <di:waypoint x="1120" y="198" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_03fgyla_di" bpmnElement="Flow_03fgyla">
-        <di:waypoint x="2810" y="520" />
-        <di:waypoint x="2810" y="360" />
-        <di:waypoint x="2670" y="360" />
-        <di:waypoint x="2670" y="198" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_1vzij7r_di" bpmnElement="Flow_1vzij7r">
-        <di:waypoint x="1330" y="220" />
-        <di:waypoint x="1330" y="350" />
-        <di:waypoint x="1160" y="350" />
-        <di:waypoint x="1160" y="710" />
-        <di:waypoint x="1209" y="710" />
-        <di:waypoint x="1209" y="746" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_17k89tn_di" bpmnElement="Flow_17k89tn">
-        <di:waypoint x="670" y="430" />
-        <di:waypoint x="670" y="330" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0290tx3_di" bpmnElement="Flow_0290tx3">
-        <di:waypoint x="800" y="330" />
-        <di:waypoint x="800" y="452" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0ppasnp_di" bpmnElement="Flow_0ppasnp">
-        <di:waypoint x="2680" y="520" />
-        <di:waypoint x="2680" y="330" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_12l40kv_di" bpmnElement="Flow_12l40kv">
-        <di:waypoint x="1590" y="720" />
-        <di:waypoint x="1635" y="690" />
-        <di:waypoint x="1635" y="330" />
-      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Association_0n3fr4x_di" bpmnElement="Association_0n3fr4x">
         <di:waypoint x="1086" y="520" />
         <di:waypoint x="1129" y="473" />
